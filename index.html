@@ -1,3 +1,8 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Bastoners d'Arbeca</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -24,6 +29,7 @@
   --c1:#a3bd5f; --c2:#dc9e5c; --c3:#6fb0e0; --c4:#d38ac3; --c5:#e6bf5c; --c6:#6cc2ad; --c7:#a99ef2; --c8:#b9bfc7;
   --warn-bg:#3a2f12; --warn-ink:#f1d48a; color-scheme:dark}
 *{box-sizing:border-box}
+body{margin:0}
 html,body{background:var(--bg);color:var(--ink)}
 body{font-family:var(--f-text);font-size:14px;line-height:1.45;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 24px}
 h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0}
@@ -63,7 +69,7 @@ label{display:inline-flex;gap:6px;align-items:center}
 .camsel button{font:inherit;font-size:12px;padding:4px 9px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
 .camsel button[aria-pressed=true]{background:var(--faixa);border-color:var(--faixa);color:var(--surface);font-weight:600}
 .viewhead .opts{display:flex;gap:12px;color:var(--muted);font-size:13px;flex-wrap:wrap}
-#zen{width:100%;height:auto;display:block;touch-action:none;user-select:none;-webkit-user-select:none}
+#zen{width:100%;height:auto;display:block;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 #front{width:100%;aspect-ratio:16/9;display:block;max-width:100%}
 .camel{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px;font-size:13px}.camel input{flex:1;min-width:120px;max-width:260px;accent-color:var(--accent,currentColor)}
 .now{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center}
@@ -120,19 +126,87 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .editbanner{background:var(--ink);color:var(--surface);border-radius:8px;padding:6px 10px;font-size:13px}
 .copdef{border-bottom:1px solid var(--line);padding-block:8px;display:grid;gap:4px}
 .copdef b{font-family:var(--f-display);font-size:15px}
-.iolist{display:grid;gap:6px}
+.iolist{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
 .iolist .item{display:flex;justify-content:space-between;gap:8px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px 10px;flex-wrap:wrap}
 .iolist .item.cur{border-color:var(--olive)}
 [hidden]{display:none!important}
-body.nopassos .panel{display:none}
-body.nopassos .layout{grid-template-columns:minmax(0,1fr)}
-body.nopassos .views{grid-template-columns:1fr}
-body.nopassos #zen,body.nopassos #front{height:calc(50vh - 80px);aspect-ratio:auto}
-@media (orientation:landscape){body.nopassos .views{grid-template-columns:1fr 1fr}
-  body.nopassos #zen,body.nopassos #front{height:calc(100vh - 130px);min-height:180px}}
+body.nopassos:not(.editing) .panel{display:none}
+body.nopassos:not(.editing) .layout{grid-template-columns:minmax(0,1fr)}
+body.nopassos:not(.editing) .views{grid-template-columns:1fr}
+body.nopassos:not(.editing) #zen,body.nopassos:not(.editing) #front{height:calc(50vh - 80px);aspect-ratio:auto}
+@media (orientation:landscape){body.nopassos:not(.editing) .views{grid-template-columns:1fr 1fr}
+  body.nopassos:not(.editing) #zen,body.nopassos:not(.editing) #front{height:calc(100vh - 130px);min-height:180px}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+body.editing #zen{touch-action:none}
+body.editing #btnPassos{display:none}
+.tools{display:contents}
+/* Pantalles tàctils: botons prou grans i camps de 16px (si no, l'iPhone fa zoom en tocar-los) */
+@media (pointer:coarse){
+  button,.filebtn span{min-height:44px}
+  input:not([type=checkbox]):not([type=range]),select,textarea{font-size:16px!important;min-height:44px!important}
+  input[type=checkbox]{width:20px;height:20px;flex:none}
+  .panel label:has(input[type=checkbox]),.transport label,.viewhead label:not(.sr){min-height:44px}
+  .camsel button{min-height:38px;padding:4px 12px;font-size:13px}
+  .camel input[type=range],.transport #scrub{min-height:32px}
+}
+/* Mòbil: vertical (estret) o apaisat (baix) */
+@media (max-width:700px),(max-height:500px) and (orientation:landscape) and (pointer:coarse){
+  body{padding-left:max(8px,env(safe-area-inset-left,0px));padding-right:max(8px,env(safe-area-inset-right,0px));padding-bottom:max(16px,env(safe-area-inset-bottom,0px))}
+  .top{padding-block:calc(8px + env(safe-area-inset-top,0px)) 8px;gap:8px;flex-wrap:nowrap}
+  .brand>div{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .brand svg{width:34px;height:34px}
+  .topctl{flex:1;min-width:0;gap:6px}
+  #ballSel{flex:1 1 100px;max-width:none}
+  #btnUndo .lg{display:none}
+  .nuvol{order:9;flex:1 0 100%;font-size:11px;line-height:1.2}
+  .nuvol:empty{display:none}
+  /* Les eines secundàries fan la primera fila i s'amaguen en fer scroll; els controls queden enganxats a dalt */
+  .transport{top:calc(env(safe-area-inset-top,0px) - 56px);gap:6px;padding:6px 8px;margin-bottom:8px}
+  .tools{display:flex;order:-3;flex:1 0 100%;gap:8px;align-items:center;height:44px;margin-bottom:0}
+  .tools .audwrap{flex:1;min-width:0}
+  .tools .audwrap select{flex:1;width:100%;max-width:none;text-overflow:ellipsis}
+  .tools label,.tools button{font-size:13px;white-space:nowrap}
+  .tools .bpmwrap{display:none}
+  .transport #scrub{order:-2;flex:1 1 calc(100% - 175px);min-width:0;width:90px}
+  .transport .clock{order:-1;min-width:0;font-size:12px}
+  .transport>button{flex:1 1 40px;padding-inline:4px;min-width:0}
+  .transport>#btnPlay{flex:2 1 84px}
+  .layout,.stage,.views{gap:8px}
+  .stage{scroll-margin-top:calc(env(safe-area-inset-top,0px) + 100px)}
+  .panel{scroll-margin-top:calc(env(safe-area-inset-top,0px) + 100px);position:static;max-height:none}
+  .layout{grid-template-columns:minmax(0,1fr)}
+  .views>.card{padding:4px 8px 6px;min-width:0}
+  .views h2{display:none}
+  .viewhead{margin-bottom:2px;min-height:44px}
+  .camsel{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0}
+  .camsel::-webkit-scrollbar{display:none}
+  .camsel button{flex:none}
+  .camel{margin-top:2px;flex-wrap:nowrap}.camel .hint{display:none}.camel input{max-width:none}
+  /* zenital i 3D: meitat i meitat del que queda sota els controls */
+  body #zen,body #front,body.nopassos:not(.editing) #zen,body.nopassos:not(.editing) #front{height:max(180px,calc((100vh - 270px)/2));height:max(180px,calc((100dvh - 270px - env(safe-area-inset-top,0px))/2));min-height:0;aspect-ratio:auto}
+  body.editing #zen{height:auto!important}
+  .now .fig{font-size:18px}
+  .figlist .t span{white-space:nowrap}
+  .bigcop .v{font-size:26px}
+  .bigcop{max-width:46vw}
+  .tabs{scrollbar-width:none}
+  .tablewrap table{min-width:460px}
+  .stack{grid-template-columns:minmax(0,1fr)}
+  .panel label:has(#lFile){flex-wrap:wrap;max-width:100%}
+  #lFile{max-width:100%}
+}
+@media (max-width:360px){.tools{gap:4px}.tools label{gap:4px}.tools label,.tools button{font-size:12px}.tools button{padding-inline:6px}}
+@media (max-height:500px) and (orientation:landscape) and (pointer:coarse){
+  .views,body.nopassos:not(.editing) .views{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .transport .clock{order:0}.transport #scrub{order:0;flex:1 1 90px}
+  .transport>button{flex:0 1 48px}.transport>#btnPlay{flex:0 1 100px}
+  .stage,.panel{scroll-margin-top:calc(env(safe-area-inset-top,0px) + 66px)}
+  body #zen,body #front,body.nopassos:not(.editing) #zen,body.nopassos:not(.editing) #front{height:max(180px,calc(100vh - 130px));height:max(180px,calc(100dvh - 130px))}
+}
 @media (prefers-reduced-motion: reduce){*{scroll-behavior:auto}}
 </style>
+</head>
+<body>
 
 <header class="top">
   <div class="brand">
@@ -147,7 +221,7 @@ body.nopassos #zen,body.nopassos #front{height:calc(50vh - 80px);aspect-ratio:au
   <div class="topctl">
     <label class="sr" for="ballSel">Ball</label>
     <select id="ballSel"></select>
-    <button id="btnUndo" hidden disabled title="Desfés l'últim canvi (Ctrl+Z)">↶ Desfés</button>
+    <button id="btnUndo" hidden disabled title="Desfés l'últim canvi (Ctrl+Z)">↶<span class="lg"> Desfés</span></button>
     <button id="btnRedo" hidden disabled title="Refés (Ctrl+Shift+Z)" aria-label="Refés">↷</button>
     <button id="btnEdit" aria-pressed="false">Edita</button>
     <!-- Exportar vídeo desactivat de moment: treure «hidden» per reactivar-lo -->
@@ -166,10 +240,12 @@ body.nopassos #zen,body.nopassos #front{height:calc(50vh - 80px);aspect-ratio:au
   <label class="sr" for="scrub">Posició</label>
   <input type="range" id="scrub" min="0" max="100" step="0.01" value="0">
   <span class="clock" id="clock">Compàs 1 · temps 1</span>
+  <div class="tools">
   <label title="Temps per minut" class="bpmwrap"><input type="number" id="bpm" class="bpm" min="30" max="240" step="0.1"> bpm</label>
   <label><input type="checkbox" id="chkClick"> Metrònom</label>
   <label class="audwrap" title="Àudio que sona amb el ball">♪ <select id="audSel" aria-label="Àudio"></select></label>
   <button id="btnPassos" aria-pressed="false" title="Amaga o mostra la llista de passos">☰ Amaga passos</button>
+  </div>
 </div>
 
 <main class="layout">
@@ -583,18 +659,36 @@ let drag=null, box=null;
 
 function label(d){ if(chkNames.checked && d.nom) return d.nom.split(' ')[0].slice(0,8); return d.posicio; }
 
+// Mòbil: la zenital s'acosta a la zona on es balla i els balladors es fan grans fins que s'hi llegeix el nom.
+const mqMobil=window.matchMedia('(max-width:700px),(max-height:500px) and (orientation:landscape) and (pointer:coarse)');
+function zenBox(){ const W=ball.espai.ample, H=ball.espai.fons, full={x:-0.5,y:-0.9,w:W+1,h:H+1.9,crop:false};
+  if(!mqMobil.matches || editing) return full;
+  let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9; const add=(x,y)=>{ x0=Math.min(x0,x); x1=Math.max(x1,x); y0=Math.min(y0,y); y1=Math.max(y1,y); };
+  ball.figures.forEach((f,k)=>ball.balladors.forEach((d,i)=>{ const p=posOf(f,d,i); add(p.x,p.y);
+    if(k && (p.tipus||'lineal')!=='lineal'){ const q=posOf(ball.figures[k-1],d,i); for(let j=1;j<6;j++) add(...pathPt(q,p,j/6)); } }));
+  if(x0>x1) return full;
+  x0=Math.max(-0.5,x0-0.7); x1=Math.min(W+0.5,x1+0.7); y0=Math.max(-0.3,y0-0.8); y1=Math.min(H+0.2,y1+0.6);
+  return {x:x0,y:y0,w:x1-x0,h:y1-y0+0.75,crop:true}; }
+// escala màxima dels punts perquè no es trepitgin a les posicions de cada figura
+function zenMaxK(){ let m=9; ball.figures.forEach(f=>{ const ps=ball.balladors.map((d,i)=>posOf(f,d,i));
+  for(let i=0;i<ps.length;i++) for(let j=0;j<i;j++){ const q=Math.hypot(ps[i].x-ps[j].x,ps[i].y-ps[j].y); if(q>0.4) m=Math.min(m,q); } });
+  return Math.max(1,m/0.52); }
+let zenVB=null, zenK=1;
 function drawZen(S){
   const W=ball.espai.ample, H=ball.espai.fons;
-  zen.setAttribute('viewBox', `-0.5 -0.9 ${W+1} ${H+1.9}`);
+  if(!zenVB){ zenVB=zenBox(); zenK=zenMaxK(); }
+  const vb=zenVB, ppm=Math.min(zen.clientWidth/vb.w, zen.clientHeight/vb.h)||60, gk=mqMobil.matches? Math.max(1,Math.min(1.6,zenK,9.5/(0.17*ppm))) : 1;
+  const jx=vb.crop? vb.x+vb.w/2 : W/2, jy=vb.crop? vb.y+vb.h-0.6 : H+0.3;
+  zen.setAttribute('viewBox', `${vb.x} ${vb.y} ${vb.w} ${vb.h}`);
   let g='';
   g+=`<rect x="0" y="0" width="${W}" height="${H}" fill="var(--floor)" stroke="var(--line)" stroke-width="0.04" rx="0.1"/>`;
   for(let x=1;x<W;x++) g+=`<line x1="${x}" y1="0" x2="${x}" y2="${H}" stroke="var(--grid)" stroke-width="0.02"/>`;
   for(let y=1;y<H;y++) g+=`<line x1="0" y1="${y}" x2="${W}" y2="${y}" stroke="var(--grid)" stroke-width="0.02"/>`;
-  g+=`<text x="${W/2}" y="-0.35" text-anchor="middle" font-size="0.26" fill="var(--muted)" font-family="var(--f-mono)">${W} m × ${H} m · quadres d'1 m</text>`;
+  if(!vb.crop) g+=`<text x="${W/2}" y="-0.35" text-anchor="middle" font-size="0.26" fill="var(--muted)" font-family="var(--f-mono)">${W} m × ${H} m · quadres d'1 m</text>`;
   g+=`<line x1="${W/2}" y1="0" x2="${W/2}" y2="${H}" stroke="var(--muted)" stroke-width="0.03" stroke-dasharray="0.15 0.12" opacity="0.6"/>`;
   g+=`<text x="${W/2+0.12}" y="0.35" font-size="0.2" fill="var(--muted)">meitat</text>`;
-  g+=`<rect x="${W/2-2}" y="${H+0.3}" width="4" height="0.5" rx="0.12" fill="var(--ink)"/>`;
-  g+=`<text x="${W/2}" y="${H+0.64}" text-anchor="middle" font-size="0.26" font-weight="700" fill="var(--surface)" letter-spacing="0.06">JUTGES · PÚBLIC</text>`;
+  g+=`<rect x="${jx-2}" y="${jy}" width="4" height="0.5" rx="0.12" fill="var(--ink)"/>`;
+  g+=`<text x="${jx}" y="${jy+0.34}" text-anchor="middle" font-size="0.26" font-weight="700" fill="var(--surface)" letter-spacing="0.06">JUTGES · PÚBLIC</text>`;
   const seg=S.seg, prev=ball.figures[seg.i-1];
   if(chkPaths.checked && prev){
     ball.balladors.forEach((d,i)=>{
@@ -614,7 +708,7 @@ function drawZen(S){
     let badge='';
     if(s.act.type==='cop' && s.act.it.c!=='pausa') badge=s.act.it.nom;
     else if(s.act.type==='picada') badge='pica '+s.act.n;
-    g+=`<g data-id="${esc(d.id)}" transform="translate(${s.x.toFixed(3)} ${s.y.toFixed(3)})" style="cursor:${editing?'grab':'pointer'}">`;
+    g+=`<g data-id="${esc(d.id)}" transform="translate(${s.x.toFixed(3)} ${s.y.toFixed(3)}) scale(${gk.toFixed(3)})" style="cursor:${editing?'grab':'pointer'}">`;
     if(isSel) g+=`<circle r="0.4" fill="none" stroke="var(--ink)" stroke-width="0.04" stroke-dasharray="0.08 0.06"/>`;
     if(isMe) g+=`<circle r="0.46" fill="none" stroke="var(--faixa)" stroke-width="0.08"/>`;
     g+=`<g transform="rotate(${(-s.o).toFixed(2)})"><path d="M-0.13 0.19 L0.13 0.19 L0 0.38 Z" fill="${col}"/></g>`;
@@ -631,8 +725,8 @@ function drawZen(S){
 
 function svgPt(ev){ const p=zen.createSVGPoint(); p.x=ev.clientX; p.y=ev.clientY; const m=zen.getScreenCTM(); return m? p.matrixTransform(m.inverse()) : {x:0,y:0}; }
 zen.addEventListener('pointerdown', ev=>{
+  if(!editing) return;
   const g=ev.target.closest('[data-id]'); const pt=svgPt(ev);
-  if(!editing){ if(g){ db.me = db.me===g.dataset.id ? '' : g.dataset.id; save(); renderCamSel(); renderPanel(); renderNow(); } return; }
   const seg=segAt(t); snapToFigure(seg.i);
   if(g){
     const id=g.dataset.id;
@@ -647,6 +741,10 @@ zen.addEventListener('pointerdown', ev=>{
   }
   zen.setPointerCapture(ev.pointerId); renderPanel(); frame(true);
 });
+zen.addEventListener('click', ev=>{ if(editing) return; // el ballador més proper al toc
+  const pt=svgPt(ev), S=stateAt(Math.min(t,total-0.0001)); let id='', best=0.6;
+  ball.balladors.forEach(d=>{ const s=S.st[d.id], q=Math.hypot(s.x-pt.x,s.y-pt.y); if(q<best){ best=q; id=d.id; } });
+  if(!id) return; db.me = db.me===id ? '' : id; save(); renderCamSel(); renderPanel(); frame(true); });
 zen.addEventListener('pointermove', ev=>{
   if(!drag && !box) return; const pt=svgPt(ev);
   if(drag){ const f=segAt(t).f, dx=pt.x-drag.x0, dy=pt.y-drag.y0, snap=v=>Math.round(v*10)/10;
@@ -655,13 +753,14 @@ zen.addEventListener('pointermove', ev=>{
   } else { box.x1=pt.x; box.y1=pt.y; }
   frame(true);
 });
-zen.addEventListener('pointerup', ()=>{
+const zenUp=()=>{
   if(box){ const S=stateAt(t), x0=Math.min(box.x0,box.x1), x1=Math.max(box.x0,box.x1), y0=Math.min(box.y0,box.y1), y1=Math.max(box.y0,box.y1);
     if(x1-x0>0.1||y1-y0>0.1) ball.balladors.forEach(d=>{ const s=S.st[d.id]; if(s.x>=x0&&s.x<=x1&&s.y>=y0&&s.y<=y1) sel.add(d.id); });
     box=null; renderPanel(); }
   if(drag){ if(drag.moved){ rebuild(); save(); } drag=null; }
   frame(true);
-});
+};
+zen.addEventListener('pointerup',zenUp); zen.addEventListener('pointercancel',zenUp);
 
 /* ---------- vista dels jutges (canvas, perspectiva simple) ---------- */
 const cv=document.getElementById('front'), ctx=cv.getContext('2d');
@@ -848,7 +947,7 @@ function drawFront(S){
   if(camMode==='meva' && !camAnim){ const tg=camTarget(S), d=wrap180(tg-camAng); camAng += Math.abs(d)<0.5 ? d : d*0.12; }
   const dpr=Math.min(2, window.devicePixelRatio||1), w=cv.clientWidth, h=cv.clientHeight;
   if(!w||!h) return;
-  if(cv.width!==Math.round(w*dpr)){ cv.width=Math.round(w*dpr); cv.height=Math.round(h*dpr); }
+  if(cv.width!==Math.round(w*dpr) || cv.height!==Math.round(h*dpr)){ cv.width=Math.round(w*dpr); cv.height=Math.round(h*dpr); }
   ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,w,h);
   const W=ball.espai.ample, H=ball.espai.fons, D=3, camZ=1.5;
   // rotació de la càmera al voltant del centre dels balladors (0° = jutges)
@@ -964,7 +1063,7 @@ function renderSeq(){
     <div class="hint">Tria la teva posició (o toca el teu punt a la vista zenital) per veure només els teus cops. Les etiquetes amb vora discontínua formen part d'una combinació.</div>
     <ol class="figlist">${items}</ol></div>`;
   body.querySelector('#meSel').onchange=e=>{ db.me=e.target.value; save(); renderCamSel(); renderPanel(); frame(true); };
-  body.querySelectorAll('[data-fig]').forEach(li=>{ const go=()=>{ jumpFig(+li.dataset.fig); }; li.onclick=go; li.onkeydown=e=>{ if(e.key==='Enter') go(); }; });
+  body.querySelectorAll('[data-fig]').forEach(li=>{ const go=()=>{ jumpFig(+li.dataset.fig); if(mqMobil.matches) document.querySelector('.stage').scrollIntoView({behavior:'smooth'}); }; li.onclick=go; li.onkeydown=e=>{ if(e.key==='Enter') go(); }; });
 }
 function movDesc(f, id){
   const p=f.pos&&f.pos[id]; if(!p) return '';
@@ -1259,7 +1358,8 @@ document.getElementById('audSel').onchange=e=>{ ball.musica.audioActiu=e.target.
 function togglePlay(on){ playing = on===undefined ? !playing : on; if(playing && t>=total-0.01) t=0; syncAudio(true);
   if(playing && chkClick.checked){ try{ actx=actx||new (window.AudioContext||window.webkitAudioContext)(); actx.resume(); }catch(e){} }
   btnPlay.textContent = playing ? '❚❚ Pausa' : '▶ Play'; lastBeat=Math.floor(t)-1; }
-btnPlay.onclick=()=>togglePlay();
+btnPlay.onclick=()=>{ togglePlay(); // al mòbil, en començar, les dues vistes omplen la pantalla
+  if(playing && mqMobil.matches){ const st=document.querySelector('.stage'); if(st.getBoundingClientRect().top>110) st.scrollIntoView({behavior:'smooth'}); } };
 document.getElementById('btnPrev').onclick=()=>{ const s=segAt(t); jumpFig(t-s.start>0.5 && !editing ? s.i : s.i-1); };
 document.getElementById('btnNext').onclick=()=>jumpFig(segAt(t).i+1);
 // pas a pas: es para i avança o retrocedeix un temps (es queda al moment del cop)
@@ -1272,7 +1372,7 @@ bpmEl.onchange=()=>{ const v=Math.max(30,Math.min(240,+bpmEl.value||96)), a=curA
 chkNames.onchange=()=>frame(true); document.getElementById('repSel').onchange=e=>applyRep(e.target.value); chkPaths.onchange=()=>frame(true);
 document.addEventListener('keydown',e=>{ if(e.target.closest('input,textarea,select')) return; if(e.code==='Space'){ e.preventDefault(); togglePlay(); } if(e.key==='ArrowRight') stepBeat(1); if(e.key==='ArrowLeft') stepBeat(-1); if(e.key==='PageDown') jumpFig(segAt(t).i+1); if(e.key==='PageUp') jumpFig(segAt(t).i-1); });
 
-function setEditing(on){ editing=on; document.getElementById('btnEdit').setAttribute('aria-pressed', on); snapTake(); renderUndo(); if(on){ togglePlay(false); snapToFigure(segAt(t).i); tab='edit'; } else sel=new Set(); renderTabs(); renderPanel(); frame(true); }
+function setEditing(on){ editing=on; document.body.classList.toggle('editing',on); document.getElementById('btnEdit').setAttribute('aria-pressed', on); snapTake(); renderUndo(); if(on){ togglePlay(false); snapToFigure(segAt(t).i); tab='edit'; } else sel=new Set(); renderTabs(); renderPanel(); frame(true); }
 document.getElementById('btnEdit').onclick=()=>setEditing(!editing);
 document.getElementById('btnUndo').onclick=()=>undoRedo(false);
 /* ---------- exportar vídeo (grava en temps real les dues vistes + l'àudio) ---------- */
@@ -1327,6 +1427,7 @@ document.addEventListener('keydown',e=>{ if(!editing || !(e.ctrlKey||e.metaKey) 
 
 let lastFig=-1, lastPanelBeat=-1, prevTs=0;
 function frame(force){
+  if(force) zenVB=null;
   const S=stateAt(Math.min(t,total-0.0001));
   drawZen(S); drawFront(S); renderNow(S);
   scrub.value=t;
@@ -1444,5 +1545,8 @@ document.fonts && document.fonts.ready.then(()=>frame(true));
 (()=>{const b=document.getElementById('btnPassos'),K='bastoners.passos';
 const set=on=>{document.body.classList.toggle('nopassos',on);b.setAttribute('aria-pressed',on);b.textContent=on?'☰ Mostra passos':'☰ Amaga passos';try{localStorage.setItem(K,on?'amaga':'mostra')}catch(e){}window.dispatchEvent(new Event('resize'))};
 let on=true;try{on=localStorage.getItem(K)!=='mostra'}catch(e){}set(on);
-b.addEventListener('click',()=>set(!document.body.classList.contains('nopassos')));})();
+b.addEventListener('click',()=>{ const amaga=!document.body.classList.contains('nopassos'); set(amaga);
+  if(!amaga && mqMobil.matches) document.querySelector('.panel').scrollIntoView({behavior:'smooth'}); }); /* al mòbil els passos són a sota */})();
 </script>
+</body>
+</html>
